@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criativa Lab 3D</title>
+<meta name="description" content="Criativa Lab 3D — objetos de design, decoração, presentes criativos e peças personalizadas feitos em impressão 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/*
+VOICE: vitrine de ateliê — delicada, precisa, autoral; muito ar, pouca cor, cor com intenção.
+IDEA: a página se comporta como a mesa de impressão: ideias sobem camada por camada e as cartas-peça encontram seu lugar.
+PICTURE: oito cartas-produto num palco fixo que viram leque, escada, pilha e voam numa curva até o catálogo.
+COLOUR and TYPE: fundo lavanda claro, roxo da marca como tinta, degradê rosa-lilás-laranja só nos destaques; Space Grotesk + Montserrat.
+LAYOUT: texto à esquerda, palco das cartas à direita no desktop; pilha única no mobile; seções roxas pontuais para contraste.
+*/
+:root{
+  color-scheme:light;
+  --roxo:#43246D;--lilas:#9365CB;--rosa:#F38AB3;--laranja:#F5AE69;--azul:#83C7DF;
+  --branco:#FFFFFF;--bg:#FAF7FC;--bg2:#F0EAF6;--ink:#21182D;--ink2:#71697D;
+  --profundo:#1E1031;
+  --grad:linear-gradient(100deg,#43246D 0%,#9365CB 34%,#F38AB3 68%,#F5AE69 100%);
+  --grad-suave:linear-gradient(120deg,#F38AB3 0%,#9365CB 50%,#83C7DF 100%);
+  --mola:cubic-bezier(0.34,1.56,0.64,1);
+  --mag:cubic-bezier(0.25,0.46,0.45,0.94);
+  --sombra:0 1px 2px rgba(67,36,109,.06),0 8px 24px -8px rgba(67,36,109,.16),0 30px 60px -30px rgba(67,36,109,.28);
+  --f-tit:"Space Grotesk",system-ui,sans-serif;
+  --f-txt:"Montserrat",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+html.barra-propria{scrollbar-width:none}
+html.barra-propria::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-txt);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lilas);outline-offset:3px;border-radius:12px}
+::selection{background:#F38AB355}
+
+/* textura global */
+.ruido{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,20px)}
+.band{position:relative;padding:clamp(80px,11vw,160px) 0}
+.luz{position:absolute;border-radius:50%;pointer-events:none;filter:blur(60px);opacity:.55;z-index:0}
+.camadas{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(180deg,rgba(67,36,109,.045) 0 1px,transparent 1px 7px);
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 80% 40%,#000 0%,transparent 70%);
+          mask-image:radial-gradient(ellipse 70% 60% at 80% 40%,#000 0%,transparent 70%)}
+
+/* tipografia */
+.tit{font-family:var(--f-tit);font-weight:600;letter-spacing:-.035em;line-height:1.02;margin:0;text-wrap:balance;color:var(--ink)}
+.t-xl{font-size:clamp(48px,8.4vw,132px);letter-spacing:-.055em;line-height:.94}
+.t-l{font-size:clamp(36px,5vw,72px)}
+.t-m{font-size:clamp(30px,3.6vw,52px)}
+.t-s{font-size:clamp(22px,2vw,28px);letter-spacing:-.02em;line-height:1.15}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.roxo{color:var(--roxo)}
+.lead{font-size:clamp(16px,1.25vw,19px);color:var(--ink2);max-width:34em;margin:0;line-height:1.7}
+.selo{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(147,101,203,.18);box-shadow:0 6px 20px -10px rgba(67,36,109,.25);font-size:13px;font-weight:500;color:var(--ink2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.selo i{width:22px;height:22px;border-radius:50%;background:var(--grad-suave);flex:none;box-shadow:inset 0 -3px 6px rgba(67,36,109,.25)}
+.rotulo{font-family:var(--f-tit);font-size:14px;font-weight:500;color:var(--lilas);letter-spacing:-.01em;margin:0 0 18px}
+
+/* animação de títulos */
+.js [data-titulo] .wi{display:inline-block;position:relative;opacity:0;will-change:transform,opacity}
+.js [data-titulo] .grad{background:none;color:inherit}
+.wg{position:absolute;left:0;top:0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;pointer-events:none;white-space:nowrap}
+.js [data-entra],.js [data-balao]{opacity:0}
+.sem-anim [data-titulo] .wi,.sem-anim [data-entra],.sem-anim [data-balao]{opacity:1!important}
+
+/* botões magnéticos */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:15px;overflow:hidden;isolation:isolate;transition:transform .45s var(--mag),box-shadow .45s var(--mag);white-space:nowrap}
+.btn:hover{transform:scale(1.03)}
+.btn span.fundo{position:absolute;inset:0;z-index:-1;border-radius:inherit;transform:translateY(101%);transition:transform .5s var(--mag)}
+.btn:hover span.fundo{transform:translateY(0)}
+.btn-pri{background:var(--roxo);color:#fff;box-shadow:0 12px 30px -12px rgba(67,36,109,.65)}
+.btn-pri span.fundo{background:var(--grad)}
+.btn-sec{background:rgba(255,255,255,.7);color:var(--roxo);border:1px solid rgba(67,36,109,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn-sec span.fundo{background:var(--bg2)}
+.btn-luz{background:#fff;color:var(--roxo)}
+.btn-luz span.fundo{background:linear-gradient(100deg,#F8D3E2,#FBE0C4)}
+.btn svg{width:18px;height:18px;transition:transform .45s var(--mag)}
+.btn:hover svg{transform:translateX(3px)}
+.link-sobe{transition:transform .3s var(--mag),color .3s}
+.link-sobe:hover{transform:translateY(-1px);color:var(--roxo)}
+
+/* NAV — ilha flutuante */
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;width:min(1120px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 8px 8px 22px;border-radius:999px;border:1px solid transparent;transition:background .5s var(--mag),border-color .5s,box-shadow .5s,padding .5s}
+.nav.rolada{background:rgba(250,247,252,.62);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-color:rgba(147,101,203,.18);box-shadow:0 10px 40px -18px rgba(67,36,109,.35)}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--f-tit);font-weight:700;font-size:18px;letter-spacing:-.03em;color:var(--roxo)}
+.marca img{height:58px;width:58px;margin:-10px 0 -10px -10px;filter:drop-shadow(0 6px 12px rgba(67,36,109,.22));transition:transform .6s var(--mola)}
+.marca:hover img{transform:rotate(-8deg) scale(1.06)}
+.marca .nome{display:flex;flex-direction:column;line-height:1.05}
+.marca .nome small{font:500 11px/1.4 var(--f-txt);letter-spacing:0;color:var(--ink2)}
+.rodape .marca img{width:112px;height:112px;margin:0;padding:10px;border-radius:50%;background:#fff;box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav ul a{display:block;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2)}
+.nav ul a:hover{background:rgba(147,101,203,.1)}
+.nav .btn{min-height:44px;padding:0 20px;font-size:14px}
+
+/* HERO */
+.hero{min-height:100dvh;display:flex;align-items:flex-end;padding:120px 0 clamp(48px,7vh,90px);overflow:hidden}
+.hero .wrap{width:100%;position:relative;z-index:2}
+.hero-txt{max-width:min(660px,56%)}
+.hero h1{margin:26px 0 28px}
+.hero h1 .l1{display:block;font-size:.5em;letter-spacing:-.04em;font-weight:500;color:var(--ink);margin-bottom:.06em}
+.hero-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.dica{position:absolute;right:max(5vw,20px);bottom:clamp(28px,5vh,56px);display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2);z-index:2}
+.dica .trilho{width:2px;height:44px;border-radius:2px;background:rgba(147,101,203,.18);overflow:hidden;position:relative}
+.dica .trilho::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--grad);border-radius:2px;animation:desce 2.2s var(--mag) infinite}
+@keyframes desce{to{top:100%}}
+.hero-palco{display:none}
+
+/* DECK — cartas fixas */
+#deck{position:fixed;inset:0;z-index:40;pointer-events:none;display:none}
+.deck-ativo #deck{display:block}
+.carta{position:absolute;left:0;top:0;width:300px;height:400px;transform-origin:50% 50%;transform:scale(0)}
+.carta-in{position:absolute;inset:0;border-radius:30px;overflow:hidden;box-shadow:var(--sombra);isolation:isolate}
+.carta-in::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 32%)}
+.carta-in::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -40px 60px -40px rgba(33,24,45,.18);pointer-events:none}
+.carta-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;-webkit-user-drag:none}
+.carta-rotulo{position:absolute;left:16px;bottom:16px;z-index:4;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 15px/1.2 var(--f-tit);letter-spacing:-.02em;color:var(--roxo);max-width:calc(100% - 32px)}
+#deck .carta{transition:opacity .5s var(--mag)}
+#deck .carta.apagada{opacity:.22}
+
+/* CONCEITO */
+.dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:48px;position:relative;z-index:2}
+.pilares{display:grid;gap:14px;margin-top:44px;max-width:560px}
+.pilar{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;align-items:start;padding:20px 22px;border-radius:26px;background:rgba(255,255,255,.62);border:1px solid rgba(147,101,203,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pilar .ico{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--bg2);color:var(--roxo)}
+.pilar .ico svg{width:24px;height:24px}
+.pilar h3{margin:2px 0 4px;font:600 19px/1.2 var(--f-tit);letter-spacing:-.02em}
+.pilar p{margin:0;color:var(--ink2);font-size:15px;line-height:1.6}
+
+/* COLEÇÕES */
+.colecoes{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.lista-col{margin-top:44px;max-width:600px;border-top:1px solid rgba(67,36,109,.12)}
+.col-item{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:16px;width:100%;padding:24px 4px;border:0;border-bottom:1px solid rgba(67,36,109,.12);background:none;text-align:left;cursor:pointer;transition:padding .45s var(--mag)}
+.col-item:hover{padding-left:16px}
+.col-item strong{font:600 clamp(24px,2.6vw,34px)/1.1 var(--f-tit);letter-spacing:-.035em;color:var(--ink)}
+.col-item small{display:block;margin-top:6px;font-size:14px;color:var(--ink2);font-weight:500}
+.col-item .qtd{font-size:13px;font-weight:600;color:var(--lilas);white-space:nowrap}
+.col-item .seta{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--roxo);box-shadow:0 6px 16px -8px rgba(67,36,109,.3);transition:background .4s,color .4s,transform .45s var(--mag)}
+.col-item:hover .seta{background:var(--roxo);color:#fff;transform:rotate(-45deg)}
+.col-item .seta svg{width:18px;height:18px}
+
+/* CATÁLOGO */
+.catalogo{background:var(--bg2);border-radius:clamp(32px,4vw,64px) clamp(32px,4vw,64px) 0 0;margin-top:-1px}
+.cat-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;position:relative;z-index:2}
+.filtros{display:flex;flex-wrap:wrap;gap:8px}
+.filtro{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(67,36,109,.15);background:rgba(255,255,255,.6);font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .4s var(--mag)}
+.filtro:hover{transform:translateY(-1px);color:var(--roxo)}
+.filtro[aria-pressed=true]{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.grade{padding-bottom:clamp(0px,6vw,90px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,64px) clamp(24px,3vw,48px);margin-top:clamp(48px,6vw,80px);position:relative;z-index:2}
+.produto{display:flex;flex-direction:column;gap:28px;padding:clamp(18px,2vw,28px);border-radius:40px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 60px -40px rgba(67,36,109,.35);transition:opacity .5s var(--mag),transform .5s var(--mag)}
+.produto:nth-child(even){transform:translateY(clamp(0px,6vw,90px))}
+.produto.apagado{opacity:.35}
+.slots{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:end}
+.slot{position:relative;aspect-ratio:3/4;border-radius:30px}
+.slot-b{margin-bottom:14%}
+.slot .carta-st{position:absolute;inset:0}
+.deck-ativo .slot .carta-st{visibility:hidden}
+.slot::before{content:"";position:absolute;inset:0;border-radius:30px;border:1.5px dashed rgba(147,101,203,.25)}
+.produto-info{padding:0 6px 6px}
+.etq{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--bg2);color:var(--roxo);font-size:12px;font-weight:600;margin-bottom:14px}
+.produto-info h3{margin:0 0 10px;font:600 clamp(24px,2.3vw,32px)/1.1 var(--f-tit);letter-spacing:-.035em}
+.produto-info p{margin:0 0 22px;color:var(--ink2);font-size:15px;max-width:34em}
+.nota{margin:clamp(80px,9vw,140px) 0 0;font-size:13px;color:var(--ink2);text-align:center;position:relative;z-index:2}
+
+/* DIFERENCIAIS — micro UIs */
+.dif{background:var(--bg2)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:56px;position:relative;z-index:2}
+.mui{position:relative;display:flex;flex-direction:column;padding:28px;border-radius:2rem;background:var(--bg);border:1px solid rgba(147,101,203,.16);box-shadow:var(--sombra);min-height:440px;overflow:hidden}
+.mui h3{margin:0 0 8px;font:600 22px/1.15 var(--f-tit);letter-spacing:-.025em}
+.mui>p{margin:0;color:var(--ink2);font-size:15px}
+.mui-palco{position:relative;margin-top:auto;height:220px;border-radius:24px;background:#fff;border:1px solid rgba(147,101,203,.12);overflow:hidden}
+.emb{position:absolute;inset:0;display:grid;place-items:center}
+.emb-item{position:absolute;left:24px;right:24px;top:72px;height:96px;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid rgba(147,101,203,.18);box-shadow:0 12px 28px -14px rgba(67,36,109,.35);transition:transform .8s var(--mola),opacity .8s var(--mola)}
+.emb-item .bola{width:54px;height:54px;border-radius:16px;flex:none}
+.emb-item b{display:block;font:600 17px/1.2 var(--f-tit);letter-spacing:-.02em}
+.emb-item small{color:var(--ink2);font-size:13px}
+.feed{padding:18px 18px 0;font:500 13px/1.75 var(--f-tit);color:var(--ink2)}
+.feed-topo{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--roxo);margin-bottom:8px}
+.pulso{width:8px;height:8px;border-radius:50%;background:var(--rosa);box-shadow:0 0 0 0 rgba(243,138,179,.6);animation:pulsa 1.8s infinite}
+.pulso.verde{background:#4ADE80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation-name:pulsaV}
+@keyframes pulsa{70%{box-shadow:0 0 0 9px rgba(243,138,179,0)}100%{box-shadow:0 0 0 0 rgba(243,138,179,0)}}
+@keyframes pulsaV{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.feed-linhas div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-linhas div.velha{opacity:.45}
+.cursor-txt{display:inline-block;width:8px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--rosa);animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+.cores{padding:18px}
+.cores-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cor{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink2)}
+.cor span{width:100%;aspect-ratio:1;border-radius:12px;border:2px solid transparent;transition:transform .3s var(--mag),border-color .3s,box-shadow .3s}
+.cor.ativa span{border-color:var(--roxo);box-shadow:0 0 0 3px #fff inset}
+.cor.prensa span{transform:scale(.95)}
+.cores-pe{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:10px}
+.cores-pe small{font-size:13px;color:var(--ink2)}
+.salvar{padding:10px 18px;border-radius:999px;background:var(--roxo);color:#fff;font-size:13px;font-weight:600;transition:transform .3s var(--mag),background .3s}
+.salvar.prensa{transform:scale(.95);background:var(--lilas)}
+.mouse{position:absolute;left:0;top:0;width:22px;height:22px;z-index:3;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(33,24,45,.3))}
+
+/* MANIFESTO */
+.manifesto{background:var(--profundo);color:#fff;overflow:hidden;border-radius:clamp(32px,4vw,64px)}
+.manifesto-wrap{margin:0 clamp(8px,1.5vw,20px)}
+.manifesto .textura{position:absolute;inset:-20% 0;z-index:0;opacity:.5;pointer-events:none}
+.manifesto .tit{color:#fff}
+.manifesto .comum{font:500 clamp(18px,1.8vw,24px)/1.5 var(--f-tit);letter-spacing:-.015em;color:rgba(255,255,255,.62);max-width:30em;margin:0 0 40px}
+.manifesto .t-xl{font-size:clamp(44px,7vw,112px);max-width:12.5em}
+.manifesto .rodape-m{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:56px;color:rgba(255,255,255,.6);font-size:14px}
+.manifesto .rodape-m span{display:flex;align-items:center;gap:10px}
+.manifesto .rodape-m span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rosa)}
+
+/* PROCESSO — empilhamento */
+.processo-topo{padding-bottom:40px}
+.etapa{height:100vh;display:flex;align-items:center;justify-content:center;padding:96px max(5vw,20px) 40px}
+.etapa-card{width:min(1160px,100%);height:min(620px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(28px,5vw,72px);border-radius:3rem;background:#fff;border:1px solid rgba(147,101,203,.16);box-shadow:var(--sombra);transform-origin:50% 0;overflow:hidden;position:relative}
+.etapa:nth-child(2) .etapa-card{background:var(--bg2)}
+.etapa:nth-child(3) .etapa-card{background:linear-gradient(140deg,#43246D,#2A1548);color:#fff}
+.etapa:nth-child(3) .etapa-card .tit{color:#fff}
+.etapa:nth-child(3) .etapa-card p{color:rgba(255,255,255,.72)}
+.etapa-num{font:500 15px/1 var(--f-tit);color:var(--lilas);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.etapa-num::after{content:"";width:48px;height:1px;background:currentColor;opacity:.5}
+.etapa-card p{margin:24px 0 0;font-size:clamp(16px,1.3vw,19px);color:var(--ink2);max-width:28em}
+.etapa-arte{width:100%;aspect-ratio:1;max-height:100%;max-width:440px;justify-self:center}
+.gira{transform-box:fill-box;transform-origin:center;animation:gira 22s linear infinite}
+.gira.r{animation-duration:34s;animation-direction:reverse}
+.gira.d{animation-duration:14s}
+@keyframes gira{to{transform:rotate(360deg)}}
+.laser{animation:varre 3.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes varre{from{transform:translateY(40px)}to{transform:translateY(360px)}}
+.traco{stroke-dasharray:420;stroke-dashoffset:420;animation:traca 5.4s var(--mag) infinite}
+@keyframes traca{0%{stroke-dashoffset:420;opacity:0}8%{opacity:1}55%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+
+/* CONTATO — começar */
+.contato{overflow:hidden}
+.contato-caixa{position:relative;border-radius:3rem;padding:clamp(32px,6vw,88px);background:linear-gradient(135deg,#FFFFFF 0%,#F6EEFB 50%,#FBE6EE 100%);border:1px solid rgba(147,101,203,.16);box-shadow:var(--sombra);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);z-index:2}
+.form{display:grid;gap:14px;align-content:start}
+.form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.form input,.form select,.form textarea{width:100%;min-height:52px;padding:14px 18px;border-radius:18px;border:1px solid rgba(67,36,109,.16);background:rgba(255,255,255,.85);font-size:16px;transition:border-color .3s,box-shadow .3s}
+.form textarea{min-height:120px;resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--lilas);box-shadow:0 0 0 4px rgba(147,101,203,.15)}
+.msg-pronta{display:none;margin-top:8px;padding:20px;border-radius:22px;background:#fff;border:1px solid rgba(147,101,203,.2)}
+.msg-pronta.on{display:block}
+.msg-pronta pre{margin:0 0 14px;white-space:pre-wrap;font:500 14px/1.6 var(--f-txt);color:var(--ink)}
+.msg-pronta small{display:block;color:var(--ink2);font-size:13px;margin-top:10px}
+
+/* FOOTER */
+.rodape{background:var(--profundo);color:rgba(255,255,255,.72);border-radius:4rem 4rem 0 0;padding:clamp(64px,8vw,110px) 0 36px;position:relative;overflow:hidden}
+.rodape .luz{opacity:.35}
+.rod-grade{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:40px;position:relative;z-index:2}
+.rodape .marca{color:#fff}
+.rod-slogan{font:600 clamp(28px,3.4vw,48px)/1.05 var(--f-tit);letter-spacing:-.04em;color:#fff;margin:28px 0 0;max-width:10em}
+.rod-slogan em{font-style:normal;background:linear-gradient(100deg,#F8C3D8,#C9A9F0,#F5AE69);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rodape h4{margin:6px 0 18px;font:600 14px/1 var(--f-tit);color:#fff}
+.rodape ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.rodape ul a:hover{color:#fff}
+.rod-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:72px;padding-top:28px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;position:relative;z-index:2}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font:500 13px/1 var(--f-tit);color:rgba(255,255,255,.85)}
+
+/* barra de rolagem própria */
+.barra{position:fixed;top:12px;bottom:12px;right:5px;width:4px;z-index:70;border-radius:4px;background:rgba(67,36,109,.07);opacity:0;transition:opacity .4s,width .3s;display:none}
+.barra-propria .barra{display:block}
+.barra.on,.barra:hover{opacity:1;width:6px}
+.barra i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:linear-gradient(180deg,#9365CB,#F38AB3);cursor:grab;min-height:40px}
+
+/* responsivo */
+@media (max-width:1060px){
+  .nav ul{display:none}
+  .cards3{grid-template-columns:minmax(0,1fr);max-width:560px}
+}
+@media (max-width:860px){
+  .hero{min-height:auto;padding-top:110px;flex-direction:column;align-items:stretch}
+  .hero-txt{max-width:none}
+  .hero-palco{display:block;position:relative;height:clamp(280px,78vw,420px);margin:8px 0 20px}
+  .hero-palco .carta{transform:none}
+  .dica{display:none}
+  .dupla{grid-template-columns:minmax(0,1fr)}
+  .grade{grid-template-columns:minmax(0,1fr)}
+  .produto:nth-child(even){transform:none}
+  .etapa{height:auto;padding:12px max(4vw,14px)}
+  .etapa-card{grid-template-columns:minmax(0,1fr);height:auto}
+  .etapa-arte{max-width:300px}
+  .contato-caixa{grid-template-columns:minmax(0,1fr)}
+  .rod-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rod-grade>div:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .nav{padding:6px 6px 6px 16px}
+  .marca .nome small{display:none}
+  .marca img{width:48px;height:48px}
+  .nav .btn{padding:0 16px}
+  .marca{font-size:16px}
+  .t-xl{font-size:clamp(44px,13vw,64px)}
+  .produto{border-radius:30px}
+  .slots{gap:10px}
+  .mui{min-height:400px;padding:22px}
+  .cores-grade{gap:4px}
+  .rodape{border-radius:2.5rem 2.5rem 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="ruido" aria-hidden="true"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav" aria-label="Principal">
+  <a href="#inicio" class="marca" data-ancora aria-label="Criativa Lab 3D, início">
+    <img src="img/logo.webp" alt="Criativa Lab 3D" width="160" height="160"><span class="nome">Criativa Lab 3D<small>Impressão 3D autoral</small></span>
+  </a>
+  <ul>
+    <li><a href="#conceito" data-ancora class="link-sobe">Conceito</a></li>
+    <li><a href="#colecoes" data-ancora class="link-sobe">Coleções</a></li>
+    <li><a href="#catalogo" data-ancora class="link-sobe">Catálogo</a></li>
+    <li><a href="#processo" data-ancora class="link-sobe">Processo</a></li>
+  </ul>
+  <a href="#contato" data-ancora class="btn btn-pri"><span class="fundo"></span>Consultar valor</a>
+</nav>
+
+<div id="deck" aria-hidden="true"></div>
+<div class="barra" id="barra" aria-hidden="true"><i></i></div>
+
+<main>
+<!-- HERO -->
+<section class="hero band" id="inicio" data-formacao="leque">
+  <div class="luz" style="width:520px;height:520px;right:-140px;top:-120px;background:#F38AB3"></div>
+  <div class="luz" style="width:460px;height:460px;right:22%;bottom:-220px;background:#83C7DF;opacity:.45"></div>
+  <div class="luz" style="width:380px;height:380px;left:-180px;top:30%;background:#9365CB;opacity:.3"></div>
+  <div class="camadas"></div>
+  <div class="wrap">
+    <div class="hero-txt">
+      <span class="selo" data-balao><i></i>Impressão 3D autoral · decoração, presentes e peças personalizadas</span>
+      <h1 class="tit t-xl" data-titulo="impacto"><span class="l1">Da imaginação</span> <span class="grad">à realidade.</span></h1>
+      <div class="hero-palco" id="palco" aria-hidden="true"></div>
+      <p class="lead" data-entra>Criamos objetos de design camada por camada: peças decorativas, presentes criativos e criações personalizadas que nascem de uma ideia e ganham forma para fazer parte da sua história.</p>
+      <div class="hero-acoes" data-entra>
+        <a href="#catalogo" data-ancora class="btn btn-pri"><span class="fundo"></span>Ver o catálogo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#contato" data-ancora class="btn btn-sec"><span class="fundo"></span>Consultar valor</a>
+      </div>
+    </div>
+  </div>
+  <div class="dica"><span>Role e veja as peças ganharem forma</span><span class="trilho"></span></div>
+</section>
+
+<!-- CONCEITO -->
+<section class="band" id="conceito" data-formacao="escada">
+  <div class="luz" style="width:420px;height:420px;left:-200px;top:10%;background:#F5AE69;opacity:.3"></div>
+  <div class="wrap dupla">
+    <div>
+      <p class="rotulo" data-entra>O conceito</p>
+      <h2 class="tit t-l" data-titulo>Toda peça começa como ideia e sobe, <span class="roxo">camada por camada.</span></h2>
+      <div class="pilares">
+        <div class="pilar" data-entra>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg></span>
+          <div><h3>Criatividade</h3><p>Formas pensadas do zero, com linguagem própria e atenção a cada curva.</p></div>
+        </div>
+        <div class="pilar" data-entra>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M6 14h12M8 10h8M10 6h4"/></svg></span>
+          <div><h3>Tecnologia</h3><p>A impressão 3D constrói cada objeto em camadas finas, com precisão e repetibilidade.</p></div>
+        </div>
+        <div class="pilar" data-entra>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8Z"/></svg></span>
+          <div><h3>Exclusividade</h3><p>Peças autorais e personalizadas, feitas para ter significado onde estiverem.</p></div>
+        </div>
+      </div>
+    </div>
+    <div></div>
+  </div>
+</section>
+
+<!-- COLEÇÕES -->
+<section class="band colecoes" id="colecoes" data-formacao="pilha">
+  <div class="camadas" style="-webkit-mask-image:radial-gradient(ellipse 60% 70% at 78% 50%,#000,transparent 70%);mask-image:radial-gradient(ellipse 60% 70% at 78% 50%,#000,transparent 70%)"></div>
+  <div class="wrap dupla">
+    <div>
+      <p class="rotulo" data-entra>As coleções</p>
+      <h2 class="tit t-l" data-titulo>Três coleções, <span class="grad">um mesmo cuidado.</span></h2>
+      <p class="lead" data-entra style="margin-top:24px">Do clima de Natal à luz que muda um ambiente: cada coleção reúne peças com a mesma assinatura de design.</p>
+      <div class="lista-col" id="lista-col"></div>
+    </div>
+    <div></div>
+  </div>
+</section>
+
+<!-- CATÁLOGO -->
+<section class="band catalogo" id="catalogo" data-formacao="catalogo">
+  <div class="luz" style="width:520px;height:520px;right:-220px;top:-60px;background:#83C7DF;opacity:.35"></div>
+  <div class="luz" style="width:480px;height:480px;left:-220px;bottom:10%;background:#F38AB3;opacity:.28"></div>
+  <div class="wrap">
+    <div class="cat-topo">
+      <div>
+        <p class="rotulo" data-entra>O catálogo</p>
+        <h2 class="tit t-l" data-titulo>Peças que encontraram <span class="roxo">seu lugar.</span></h2>
+      </div>
+      <div class="filtros" role="group" aria-label="Filtrar por coleção" id="filtros"></div>
+    </div>
+    <div class="grade" id="grade"></div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section class="band dif" id="diferenciais">
+  <div class="wrap">
+    <p class="rotulo" data-entra>Por que Criativa Lab 3D</p>
+    <h2 class="tit t-l" data-titulo>Design autoral, <span class="grad">feito sob medida.</span></h2>
+    <div class="cards3">
+      <article class="mui" data-balao>
+        <h3>Design autoral</h3>
+        <p>Peças com assinatura própria, pensadas para decorar, presentear e emocionar.</p>
+        <div class="mui-palco"><div class="emb" id="emb"></div></div>
+      </article>
+      <article class="mui" data-balao>
+        <h3>Precisão camada a camada</h3>
+        <p>Cada objeto é construído em camadas finas, do primeiro contorno ao acabamento.</p>
+        <div class="mui-palco"><div class="feed"><div class="feed-topo"><span class="pulso"></span>Simulação de impressão</div><div class="feed-linhas" id="feed"></div></div></div>
+      </article>
+      <article class="mui" data-balao>
+        <h3>Personalização</h3>
+        <p>Cores, nomes e detalhes ajustados para a sua história e o seu espaço.</p>
+        <div class="mui-palco" id="cores-palco">
+          <div class="cores">
+            <div class="cores-grade" id="cores"></div>
+            <div class="cores-pe"><small id="cor-escolha">Escolha uma cor</small><span class="salvar" id="salvar">Salvar ideia</span></div>
+          </div>
+          <svg class="mouse" id="mouse" viewBox="0 0 24 24"><path d="M4 2.5 19.5 12 12.6 13.6 9.4 20.5Z" fill="#21182D" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<div class="manifesto-wrap">
+<section class="band manifesto" id="manifesto">
+  <svg class="textura" id="textura" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#9365CB"/><stop offset=".5" stop-color="#F38AB3"/><stop offset="1" stop-color="#F5AE69"/></linearGradient>
+    <radialGradient id="rm1"><stop offset="0" stop-color="#9365CB" stop-opacity=".55"/><stop offset="1" stop-color="#9365CB" stop-opacity="0"/></radialGradient>
+    <radialGradient id="rm2"><stop offset="0" stop-color="#F38AB3" stop-opacity=".35"/><stop offset="1" stop-color="#F38AB3" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="1000" cy="160" r="420" fill="url(#rm1)"/><circle cx="180" cy="820" r="380" fill="url(#rm2)"/>
+    <g id="ondas" fill="none" stroke="url(#gm)" stroke-width="1" opacity=".5"></g>
+  </svg>
+  <div class="wrap" style="position:relative;z-index:2">
+    <p class="comum" data-entra>A maioria dos objetos decorativos é feita para ser igual em qualquer lugar.</p>
+    <h2 class="tit t-xl" data-titulo="impacto">Nós criamos peças que só fazem sentido <span class="grad">na sua casa.</span></h2>
+    <div class="rodape-m" data-entra><span>Design autoral</span><span>Peças personalizadas</span><span>Presentes com significado</span></div>
+  </div>
+</section>
+</div>
+
+<!-- PROCESSO -->
+<section id="processo" style="position:relative">
+  <div class="wrap band processo-topo">
+    <p class="rotulo" data-entra>O processo</p>
+    <h2 class="tit t-l" data-titulo>Do esboço ao objeto <span class="roxo">em três movimentos.</span></h2>
+  </div>
+  <div class="etapas" id="etapas">
+    <div class="etapa"><div class="etapa-card">
+      <div><div class="etapa-num">Etapa 1</div><h3 class="tit t-m">Imaginar</h3><p>Tudo começa com uma ideia: um presente, uma data especial, um canto da casa que pede mais personalidade.</p></div>
+      <svg class="etapa-arte" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><linearGradient id="ga1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F38AB3"/><stop offset="1" stop-color="#9365CB"/></linearGradient></defs>
+        <circle cx="200" cy="200" r="170" fill="none" stroke="#9365CB" stroke-opacity=".18"/>
+        <g class="gira"><circle cx="200" cy="200" r="150" fill="none" stroke="url(#ga1)" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/></g>
+        <g class="gira r"><circle cx="200" cy="200" r="118" fill="none" stroke="#83C7DF" stroke-width="10" stroke-dasharray="60 30 10 30" stroke-linecap="round" opacity=".8"/></g>
+        <g class="gira d"><path d="M200 120 269 160v80l-69 40-69-40v-80Z" fill="none" stroke="#43246D" stroke-width="2.5" stroke-linejoin="round"/><path d="M200 120v80m0 0 69 40m-69-40-69 40" stroke="#43246D" stroke-opacity=".35" stroke-width="1.5"/></g>
+        <circle cx="200" cy="200" r="22" fill="url(#ga1)"/>
+        <circle cx="200" cy="50" r="7" fill="#F5AE69"/>
+      </svg>
+    </div></div>
+    <div class="etapa"><div class="etapa-card">
+      <div><div class="etapa-num">Etapa 2</div><h3 class="tit t-m">Modelar</h3><p>A ideia vira um modelo tridimensional, ajustado em forma, proporção e textura antes de qualquer impressão.</p></div>
+      <svg class="etapa-arte" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><pattern id="pontos" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.6" fill="#9365CB" fill-opacity=".35"/></pattern>
+        <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#F38AB3" stop-opacity="0"/><stop offset=".5" stop-color="#F38AB3"/><stop offset="1" stop-color="#F38AB3" stop-opacity="0"/></linearGradient>
+        <linearGradient id="glf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F38AB3" stop-opacity="0"/><stop offset="1" stop-color="#F38AB3" stop-opacity=".22"/></linearGradient></defs>
+        <rect x="20" y="20" width="360" height="360" rx="36" fill="url(#pontos)"/>
+        <path d="M150 340c-24-40-18-86 4-120 16-26 10-56 12-90h68c2 34-4 64 12 90 22 34 28 80 4 120Z" fill="none" stroke="#43246D" stroke-width="2.5" stroke-linejoin="round"/>
+        <g stroke="#43246D" stroke-opacity=".25"><path d="M140 300h120M132 260h136M148 220h104M164 180h72M166 150h68"/></g>
+        <g class="laser"><rect x="20" y="-40" width="360" height="40" fill="url(#glf)"/><rect x="20" y="-1.5" width="360" height="3" rx="1.5" fill="url(#gl)"/></g>
+      </svg>
+    </div></div>
+    <div class="etapa"><div class="etapa-card">
+      <div><div class="etapa-num" style="color:#F8C3D8">Etapa 3</div><h3 class="tit t-m">Imprimir</h3><p>A impressora constrói a peça camada por camada, até que ela exista de verdade e esteja pronta para o acabamento.</p></div>
+      <svg class="etapa-arte" viewBox="0 0 400 400" aria-hidden="true" id="arte-imprimir">
+        <defs><linearGradient id="gi" x1="0" x2="1"><stop offset="0" stop-color="#F8C3D8"/><stop offset=".5" stop-color="#F5AE69"/><stop offset="1" stop-color="#83C7DF"/></linearGradient></defs>
+        <rect x="60" y="330" width="280" height="14" rx="7" fill="#fff" fill-opacity=".15"/>
+        <g id="camadas-imp" fill="none" stroke="url(#gi)" stroke-width="5" stroke-linecap="round"></g>
+        <g opacity=".9"><rect x="176" y="40" width="48" height="40" rx="10" fill="#fff" fill-opacity=".9"/><path d="M190 80h20l-10 18Z" fill="#F5AE69"/></g>
+      </svg>
+    </div></div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="band contato" id="contato">
+  <div class="luz" style="width:520px;height:520px;left:30%;top:-140px;background:#9365CB;opacity:.25"></div>
+  <div class="wrap">
+    <div class="contato-caixa">
+      <div>
+        <p class="rotulo" data-entra>Vamos começar</p>
+        <h2 class="tit t-l" data-titulo>Tem uma ideia? <span class="grad">Vamos dar forma a ela.</span></h2>
+        <p class="lead" data-entra style="margin-top:24px">Conte qual peça chamou sua atenção ou o que você imagina criar. Montamos sua mensagem de consulta em segundos; valores e detalhes são informados no atendimento.</p>
+      </div>
+      <form class="form" id="form" novalidate data-entra>
+        <label>Seu nome<input id="f-nome" name="nome" autocomplete="name" placeholder="Como podemos te chamar?"></label>
+        <label>Peça de interesse<select id="f-peca" name="peca"></select></label>
+        <label>Sua ideia ou dúvida<textarea id="f-msg" name="msg" placeholder="Ex.: quero presentear alguém especial neste Natal…"></textarea></label>
+        <button class="btn btn-pri" type="submit"><span class="fundo"></span>Preparar mensagem<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="msg-pronta" id="msg-pronta" aria-live="polite">
+          <pre id="msg-txt"></pre>
+          <button type="button" class="btn btn-sec" id="copiar"><span class="fundo"></span>Copiar mensagem</button>
+          <small>Copie e envie pelo canal oficial de atendimento da Criativa Lab 3D.</small>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="rodape">
+  <div class="luz" style="width:520px;height:520px;right:-160px;top:-200px;background:#9365CB"></div>
+  <div class="luz" style="width:380px;height:380px;left:10%;bottom:-260px;background:#F38AB3;opacity:.25"></div>
+  <div class="wrap">
+    <div class="rod-grade">
+      <div>
+        <a href="#inicio" data-ancora class="marca"><img src="img/logo.webp" alt="Criativa Lab 3D" width="160" height="160"></a>
+        <p class="rod-slogan">Da imaginação <em>à realidade.</em></p>
+      </div>
+      <div><h4>Navegação</h4><ul><li><a href="#conceito" data-ancora class="link-sobe">Conceito</a></li><li><a href="#catalogo" data-ancora class="link-sobe">Catálogo</a></li><li><a href="#processo" data-ancora class="link-sobe">Processo</a></li><li><a href="#contato" data-ancora class="link-sobe">Consultar valor</a></li></ul></div>
+      <div><h4>Coleções</h4><ul id="rod-col"></ul></div>
+    </div>
+    <div class="rod-base">
+      <span>© 2026 Criativa Lab 3D. Todos os direitos reservados.</span>
+      <span class="status"><span class="pulso verde"></span>Criando camada por camada</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+/* DADOS — cinco produtos reais, duas cartas (recortes) cada */
+const FOTOS = {
+  presepio:  ['img/presepio-1.webp','img/presepio-2.webp'],
+  papainoel: ['img/papainoel-1.webp','img/papainoel-2.webp'],
+  rena:      ['img/rena-1.webp','img/rena-2.webp'],
+  vasos:     ['img/vasos-1.webp','img/vasos-2.webp'],
+  luminaria: ['img/luminaria-1.webp','img/luminaria-2.webp']
+};
+const PRODUTOS = [
+  {id:'presepio', nome:'Presépio Natalino 3D', curto:'Presépio', cat:'Coleção de Natal',
+   desc:'Uma composição que reúne delicadeza, significado e design. Com formas minimalistas, texturas cuidadosamente trabalhadas e uma árvore de Natal estilizada, esta peça é uma opção especial para compor a decoração natalina.',
+   fundos:['linear-gradient(160deg,#FFFFFF 0%,#F0EAF6 55%,#F8D9E6 100%)','linear-gradient(160deg,#5B3690 0%,#2C1650 100%)']},
+  {id:'rena', nome:'Rena Natalina 3D', curto:'Rena', cat:'Coleção de Natal',
+   desc:'Uma peça cheia de personalidade, com textura inspirada no tricô, detalhes delicados e um visual encantador. Ideal para transformar a decoração natalina em algo ainda mais especial.',
+   fundos:['linear-gradient(160deg,#FFF6F9 0%,#F8CFDF 100%)','linear-gradient(160deg,#F1E9FB 0%,#C8B0E8 100%)']},
+  {id:'papainoel', nome:'Papai Noel Natalino 3D', curto:'Papai Noel', cat:'Coleção de Natal',
+   desc:'Personagens natalinos cheios de expressão, cores vibrantes e detalhes caprichados, ao lado de uma árvore em espiral. Uma composição divertida para dar ainda mais personalidade à decoração de Natal.',
+   fundos:['linear-gradient(160deg,#FFF5EE 0%,#F6DCCB 100%)','linear-gradient(160deg,#F7EEE8 0%,#EBD8CC 100%)']},
+  {id:'vasos', nome:'Trio de Vasos Minimalistas', curto:'Vasos', cat:'Decoração',
+   desc:'Linhas orgânicas, formas elegantes e uma estética contemporânea. Um conjunto pensado para complementar diferentes ambientes com equilíbrio, personalidade e sofisticação.',
+   fundos:['linear-gradient(160deg,#F5FBFD 0%,#CFE9F3 100%)','linear-gradient(160deg,#FFF6EC 0%,#F8D6B3 100%)']},
+  {id:'luminaria', nome:'Luminária Espiral 3D', curto:'Luminária', cat:'Iluminação',
+   desc:'Design escultural e formas fluidas que valorizam a iluminação do ambiente. Uma peça que une tecnologia, criatividade e decoração em uma composição visual única.',
+   fundos:['linear-gradient(160deg,#3B1F63 0%,#1F1035 100%)','linear-gradient(160deg,#FDE9D6 0%,#F6B8C9 100%)']}
+];
+const CATS = [...new Set(PRODUTOS.map(p=>p.cat))];
+const CAT_DESC = {'Coleção de Natal':'Peças para celebrar a data com delicadeza e significado','Decoração':'Formas orgânicas para equilibrar e valorizar ambientes','Iluminação':'Esculturas que transformam a luz do espaço'};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function cartaHTML(p,v){
+  const rot = v ? 'Detalhe · '+p.curto : p.nome;
+  return `<div class="carta-in" style="background:${p.fundos[v]}">
+    <img alt="${esc(v ? 'Detalhe: '+p.nome : p.nome)}" src="${FOTOS[p.id][v]}" decoding="async" draggable="false">
+    <span class="carta-rotulo">${esc(rot)}</span></div>`;
+}
+/* oito cartas: A de cada produto, depois B de cada produto */
+const CARTAS = [0,1].flatMap(v=>PRODUTOS.map(p=>({p,v})));
+
+/* ---------- conteúdo montado ---------- */
+const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+document.getElementById('lista-col').innerHTML = CATS.map(c=>{
+  const n = PRODUTOS.filter(p=>p.cat===c).length;
+  return `<button class="col-item" data-cat="${esc(c)}" data-entra><span><strong>${esc(c)}</strong><small>${esc(CAT_DESC[c]||'')}</small></span><span class="qtd">${n} ${n>1?'peças':'peça'}</span><span class="seta">${seta}</span></button>`;
+}).join('');
+document.getElementById('filtros').innerHTML = ['Todas',...CATS].map((c,i)=>`<button class="filtro" data-filtro="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join('');
+document.getElementById('grade').innerHTML = PRODUTOS.map(p=>`
+  <article class="produto" data-cat="${esc(p.cat)}">
+    <div class="slots">
+      <div class="slot slot-a" data-slot="${p.id}-0"><div class="carta-st">${cartaHTML(p,0)}</div></div>
+      <div class="slot slot-b" data-slot="${p.id}-1"><div class="carta-st">${cartaHTML(p,1)}</div></div>
+    </div>
+    <div class="produto-info" data-entra>
+      <span class="etq">${esc(p.cat)}</span>
+      <h3>${esc(p.nome)}</h3>
+      <p>${esc(p.desc)}</p>
+      <button class="btn btn-pri" data-consultar="${esc(p.nome)}"><span class="fundo"></span>Consultar valor${seta}</button>
+    </div>
+  </article>`).join('');
+document.getElementById('rod-col').innerHTML = CATS.map(c=>`<li><a href="#catalogo" class="link-sobe" data-ancora data-cat-link="${esc(c)}">${esc(c)}</a></li>`).join('');
+document.getElementById('f-peca').innerHTML = PRODUTOS.map(p=>`<option>${esc(p.nome)}</option>`).join('') + '<option>Peça personalizada</option>';
+
+/* textura do manifesto: linhas como camadas de impressão */
+{ let d=''; for(let i=0;i<34;i++){ const y=60+i*24; d+=`<path d="M-20 ${y}C300 ${y-40-i*2} 600 ${y+50} 1220 ${y-20+i}"/>`; } document.getElementById('ondas').innerHTML=d; }
+/* camadas da etapa Imprimir */
+{ let d=''; for(let i=0;i<9;i++){ const y=318-i*24, w=96-Math.sin(i/8*Math.PI)*30+i*2; d+=`<path class="traco" style="animation-delay:${(i*.32).toFixed(2)}s" d="M${200-w} ${y}Q200 ${y+10} ${200+w} ${y}"/>`; } document.getElementById('camadas-imp').innerHTML=d; }
+
+/* ---------- ambiente ---------- */
+const temGSAP = !!(window.gsap && window.ScrollTrigger);
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desktop = matchMedia('(min-width: 861px)').matches;
+const fino = matchMedia('(pointer: fine)').matches;
+if(!temGSAP || reduz){ document.documentElement.classList.add('sem-anim'); document.documentElement.classList.remove('js'); }
+let lenis = null;
+
+/* navegação por âncoras */
+function irPara(sel){
+  const el = document.querySelector(sel); if(!el) return;
+  if(lenis) lenis.scrollTo(el,{offset:-20,duration:1.6,easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2});
+  else el.scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});
+}
+document.addEventListener('click',e=>{
+  const a = e.target.closest('a[data-ancora]');
+  if(a){ e.preventDefault(); if(a.dataset.catLink) filtrar(a.dataset.catLink); irPara(a.getAttribute('href')); return; }
+  const c = e.target.closest('[data-consultar]');
+  if(c){ document.getElementById('f-peca').value = c.dataset.consultar; irPara('#contato'); setTimeout(()=>document.getElementById('f-nome').focus({preventScroll:true}),1200); return; }
+  const col = e.target.closest('.col-item');
+  if(col){ filtrar(col.dataset.cat); irPara('#catalogo'); return; }
+  const f = e.target.closest('[data-filtro]');
+  if(f){ filtrar(f.dataset.filtro); }
+});
+
+/* filtro do catálogo (esmaece em vez de remover, para as cartas não perderem o lugar) */
+function filtrar(cat){
+  document.querySelectorAll('[data-filtro]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.filtro===cat)));
+  document.querySelectorAll('.produto').forEach(p=>p.classList.toggle('apagado', cat!=='Todas' && p.dataset.cat!==cat));
+  cartas.forEach(c=>c.el.classList.toggle('apagada', cat!=='Todas' && c.p.cat!==cat));
+}
+
+/* formulário: monta a mensagem de consulta */
+const form = document.getElementById('form');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const nome = document.getElementById('f-nome').value.trim();
+  const peca = document.getElementById('f-peca').value;
+  const msg = document.getElementById('f-msg').value.trim();
+  const txt = `Olá, Criativa Lab 3D!${nome?` Meu nome é ${nome}.`:''}\nTenho interesse em: ${peca}.\nGostaria de consultar o valor e os detalhes desta peça.${msg?`\n\n${msg}`:''}`;
+  document.getElementById('msg-txt').textContent = txt;
+  document.getElementById('msg-pronta').classList.add('on');
+});
+document.getElementById('copiar').addEventListener('click',async e=>{
+  const b = e.currentTarget, txt = document.getElementById('msg-txt').textContent;
+  try{ await navigator.clipboard.writeText(txt); b.lastChild.textContent='Mensagem copiada'; }
+  catch(_){ const r=document.createRange(); r.selectNodeContents(document.getElementById('msg-txt')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.lastChild.textContent='Selecionada — use Ctrl+C'; }
+  setTimeout(()=>b.lastChild.textContent='Copiar mensagem',2400);
+});
+
+/* ---------- micro-UIs ---------- */
+{ // embaralhador
+  const itens = [
+    {t:'Coleção de Natal',s:'Presépio, Rena e Papai Noel',c:'linear-gradient(140deg,#F8D3E2,#9365CB)'},
+    {t:'Decoração',s:'Trio de Vasos Minimalistas',c:'linear-gradient(140deg,#CFE9F3,#83C7DF)'},
+    {t:'Iluminação',s:'Luminária Espiral 3D',c:'linear-gradient(140deg,#FBE0C4,#F5AE69)'}
+  ];
+  const box = document.getElementById('emb');
+  const els = itens.map(it=>{ const d=document.createElement('div'); d.className='emb-item'; d.innerHTML=`<span class="bola" style="background:${it.c}"></span><span><b>${it.t}</b><small>${it.s}</small></span>`; box.appendChild(d); return d; });
+  const ordem = [...els];
+  const posiciona = ()=>ordem.forEach((el,i)=>{ el.style.transform=`translateY(${-i*16}px) scale(${1-i*.05})`; el.style.opacity=String(1-i*.28); el.style.zIndex=String(10-i); });
+  posiciona();
+  if(!reduz) setInterval(()=>{ ordem.unshift(ordem.pop()); posiciona(); },3000);
+}
+{ // máquina de escrever
+  const linhas = ['Fatiando o modelo em camadas finas…','Camada 0001 · primeiro contorno','Base estável, aderência confirmada','Formando a textura de tricô','Curvas orgânicas do vaso em progresso','Espiral da luminária ganhando altura','Acabamento final da superfície','Peça pronta para encontrar seu lugar'];
+  const feed = document.getElementById('feed'); let i=0;
+  const escreve = ()=>{
+    const div = document.createElement('div'); feed.appendChild(div);
+    const cur = document.createElement('span'); cur.className='cursor-txt';
+    while(feed.children.length>6) feed.removeChild(feed.firstChild);
+    [...feed.children].forEach((c,k,a)=>c.classList.toggle('velha',k<a.length-1));
+    const txt = linhas[i++ % linhas.length]; let n=0;
+    if(reduz){ div.textContent=txt; return setTimeout(escreve,2600); }
+    const passo = ()=>{ div.textContent = txt.slice(0,++n); div.appendChild(cur); if(n<txt.length) setTimeout(passo,34); else setTimeout(()=>{cur.remove();escreve();},1500); };
+    passo();
+  };
+  escreve();
+}
+{ // seletor de cores com cursor
+  const cores = [['Roxo','#43246D'],['Lilás','#9365CB'],['Rosa','#F38AB3'],['Laranja','#F5AE69'],['Azul','#83C7DF'],['Branco','#FFFFFF'],['Lavanda','#F0EAF6']];
+  const grade = document.getElementById('cores');
+  grade.innerHTML = cores.map(([n,c])=>`<div class="cor"><span style="background:${c};${c==='#FFFFFF'?'box-shadow:inset 0 0 0 1px #E6DDF0':''}"></span>${n}</div>`).join('');
+  const palco = document.getElementById('cores-palco'), mouse = document.getElementById('mouse'), salvar = document.getElementById('salvar'), escolha = document.getElementById('cor-escolha');
+  const pos = el=>{ const a=el.getBoundingClientRect(), b=palco.getBoundingClientRect(); return {x:a.left-b.left+a.width*.55, y:a.top-b.top+a.height*.55}; };
+  let anterior = -1;
+  const ciclo = ()=>{
+    if(!temGSAP || reduz) return;
+    let k; do{ k=Math.floor(Math.random()*cores.length); }while(k===anterior); anterior=k;
+    const alvo = grade.children[k], sw = alvo.querySelector('span');
+    const p1 = pos(sw), p2 = pos(salvar);
+    const tl = gsap.timeline({onComplete:ciclo});
+    tl.set(mouse,{x:p1.x+70,y:p1.y+120,opacity:0})
+      .to(mouse,{opacity:1,duration:.3})
+      .to(mouse,{x:p1.x,y:p1.y,duration:1,ease:'power3.inOut'},'<')
+      .call(()=>alvo.classList.add('prensa'))
+      .to(mouse,{scale:.85,duration:.12,yoyo:true,repeat:1})
+      .call(()=>{ alvo.classList.remove('prensa'); [...grade.children].forEach(c=>c.classList.remove('ativa')); alvo.classList.add('ativa'); escolha.textContent='Cor: '+cores[k][0]; })
+      .to(mouse,{x:p2.x,y:p2.y,duration:.9,ease:'power3.inOut'},'+=.35')
+      .call(()=>salvar.classList.add('prensa'))
+      .to(mouse,{scale:.85,duration:.12,yoyo:true,repeat:1})
+      .call(()=>{ salvar.classList.remove('prensa'); salvar.textContent='Ideia salva'; })
+      .to(mouse,{opacity:0,duration:.4},'+=.4')
+      .call(()=>{ salvar.textContent='Salvar ideia'; },null,'+=.8');
+  };
+  if(temGSAP && !reduz) ScrollTrigger.create({trigger:palco,start:'top 92%',once:true,onEnter:ciclo});
+}
+
+/* ============ MOVIMENTO ============ */
+if(temGSAP && !reduz){
+gsap.registerPlugin(ScrollTrigger);
+
+/* --- rolagem suave (desktop) --- */
+if(desktop && fino && window.Lenis){
+  let saldo = innerHeight*.6, ultimo = performance.now();
+  lenis = new Lenis({
+    lerp:0.085, smoothWheel:true, syncTouch:false,
+    virtualScroll:(d)=>{
+      if(!d.event || d.event.type!=='wheel' || !lenis) return true;
+      const vh = innerHeight, agora = performance.now();
+      saldo = Math.min(vh*.6, saldo + (agora-ultimo)/1000*2*vh); ultimo = agora;   // ~2 telas/s
+      const sinal = Math.sign(d.deltaY)||1;
+      const folga = Math.max(0, .38*vh - (lenis.targetScroll - lenis.animatedScroll)*sinal); // destino ≤ 0,38 vh à frente
+      const dy = Math.min(Math.abs(d.deltaY), folga, Math.max(0,saldo));
+      saldo -= dy; d.deltaY = dy*sinal;
+      return true;
+    }
+  });
+  lenis.on('scroll',ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* --- barra de rolagem própria (desktop) --- */
+if(desktop && fino){
+  document.documentElement.classList.add('barra-propria');
+  const barra = document.getElementById('barra'), polegar = barra.firstElementChild;
+  let timer, arrasta=null;
+  const atual = ()=>{
+    const H = document.documentElement.scrollHeight, vh = innerHeight, tr = barra.clientHeight;
+    const h = Math.max(40, tr*vh/H), y = (tr-h)*(scrollY/Math.max(1,H-vh));
+    polegar.style.height = h+'px'; polegar.style.transform = `translateY(${y}px)`;
+    return {H,vh,tr,h};
+  };
+  const mostra = ()=>{ barra.classList.add('on'); clearTimeout(timer); timer=setTimeout(()=>{ if(!arrasta) barra.classList.remove('on'); },1100); };
+  addEventListener('scroll',()=>{ atual(); mostra(); },{passive:true});
+  addEventListener('resize',atual);
+  polegar.addEventListener('pointerdown',e=>{ arrasta={y0:e.clientY,s0:scrollY}; polegar.setPointerCapture(e.pointerId); e.preventDefault(); });
+  polegar.addEventListener('pointermove',e=>{ if(!arrasta) return; const m=atual(); const s = arrasta.s0 + (e.clientY-arrasta.y0)*(m.H-m.vh)/Math.max(1,m.tr-m.h); lenis?lenis.scrollTo(s,{immediate:true}):scrollTo(0,s); mostra(); });
+  polegar.addEventListener('pointerup',()=>{ arrasta=null; mostra(); });
+  atual();
+}
+
+/* --- nav: vidro depois do hero --- */
+const nav = document.getElementById('nav');
+ScrollTrigger.create({trigger:'#inicio',start:'bottom 90px',onEnter:()=>nav.classList.add('rolada'),onLeaveBack:()=>nav.classList.remove('rolada')});
+
+/* --- títulos palavra por palavra --- */
+document.querySelectorAll('[data-titulo]').forEach(el=>{
+  const impacto = el.dataset.titulo==='impacto';
+  const envolver = (no)=>{
+    [...no.childNodes].forEach(n=>{
+      if(n.nodeType===3){
+        const partes = n.textContent.split(/(\s+)/); const frag = document.createDocumentFragment();
+        const emGrad = !!n.parentElement.closest('.grad');
+        const corFinal = getComputedStyle(n.parentElement).color;
+        partes.forEach(pt=>{
+          if(!pt) return;
+          if(/^\s+$/.test(pt)){ frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className='wi'; w.textContent=pt;
+          if(emGrad){ const gl=document.createElement('span'); gl.className='wg'; gl.setAttribute('aria-hidden','true'); gl.textContent=pt; w.appendChild(gl); w.dataset.grad='1'; }
+          else w.dataset.cor = corFinal;
+          frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if(n.nodeType===1) envolver(n);
+    });
+  };
+  envolver(el);
+  const escuro = !!el.closest('.manifesto');
+  const suave = escuro ? 'rgba(255,255,255,.32)' : '#CDBFE0';
+  const ws = el.querySelectorAll('.wi');
+  const passo = impacto ? .045 : .085;
+  const tl = gsap.timeline({paused:true});
+  ws.forEach((w,i)=>{
+    const em = parseFloat(getComputedStyle(w).fontSize)*.32, t = i*passo;
+    gsap.set(w,{color:suave});
+    tl.fromTo(w,{opacity:0,y:em},{opacity:1,y:0,duration:.85,ease:'power3.out'},t);
+    if(w.dataset.grad){ tl.to(w,{color:'rgba(0,0,0,0)',duration:.45,ease:'power2.out'},t+.14); tl.to(w.querySelector('.wg'),{opacity:1,duration:.45,ease:'power2.out'},t+.14); }
+    else tl.to(w,{color:w.dataset.cor,duration:.45,ease:'power2.out'},t+.14);
+  });
+  ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>tl.play()});
+});
+
+/* --- blocos --- */
+gsap.utils.toArray('[data-entra]').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:14},{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+});
+gsap.utils.toArray('[data-balao]').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,scale:.9,y:10},{opacity:1,scale:1,y:0,duration:1.1,ease:'elastic.out(1,0.62)',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+});
+
+/* --- manifesto: parallax da textura --- */
+gsap.fromTo('#textura',{yPercent:-6},{yPercent:8,ease:'none',scrollTrigger:{trigger:'#manifesto',start:'top bottom',end:'bottom top',scrub:true}});
+
+/* --- processo: empilhamento --- */
+if(desktop){
+  const etapas = gsap.utils.toArray('.etapa');
+  etapas.forEach((el,i)=>{
+    if(i===etapas.length-1) return;
+    ScrollTrigger.create({trigger:el,start:'top top',endTrigger:'#etapas',end:'bottom bottom',pin:true,pinSpacing:false});
+    gsap.to(el.querySelector('.etapa-card'),{scale:.9,opacity:.5,ease:'none',scrollTrigger:{trigger:etapas[i+1],start:'top bottom',end:'top top',scrub:true}});
+  });
+}
+}
+
+/* ============ CARTAS ============ */
+const cartas = [];
+if(temGSAP && !reduz && desktop){
+  document.documentElement.classList.add('deck-ativo');
+  const deck = document.getElementById('deck');
+  const W=300, H=400;
+  const jit = [[-6,-7],[8,5],[-3,-11],[11,8],[-9,3],[4,-4],[-12,9],[7,-2],[-4,6],[10,-9]];
+  const N = CARTAS.length;
+  CARTAS.forEach((c,i)=>{
+    const el = document.createElement('div'); el.className='carta'; el.style.zIndex=String(i+1);
+    el.innerHTML = cartaHTML(c.p,c.v); deck.appendChild(el);
+    cartas.push({el,i,p:c.p,v:c.v,slot:document.querySelector(`[data-slot="${c.p.id}-${c.v}"]`),pose:null,de:null,form:'oculto',fixo:null,t:1,curva:false});
+  });
+  let mx=0,my=0, smx=0, smy=0;
+  addEventListener('pointermove',e=>{ mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; },{passive:true});
+
+  function alvo(form,c,tempo){
+    const vw=innerWidth, vh=innerHeight, k=Math.min(1.08,Math.max(.62,Math.min(vh/900,vw/1500))), i=c.i;
+    const cx = vw*.735, cy = vh*.55;
+    const bob = Math.sin(tempo*.9+i*.8)*4*k;
+    if(form==='leque'){
+      const a = (-32+i*64/(N-1))*Math.PI/180, R=480*k, px=cx+smx*24, py=cy+R*.84+smy*14;
+      return {x:px+Math.sin(a)*R, y:py-Math.cos(a)*R+bob, r:a*180/Math.PI+smx*4, s:.66*k};
+    }
+    if(form==='escada'){
+      const dx=50*k, dy=36*k, m=(N-1)/2;
+      return {x:cx-m*dx+i*dx+smx*16, y:cy+m*dy-i*dy+bob, r:-7+smx*3, s:.6*k};
+    }
+    if(form==='pilha'){
+      return {x:cx+jit[i][0]*1.6*k+smx*10, y:cy-i*4*k+bob*.5, r:jit[i][1], s:.76*k};
+    }
+    if(form==='catalogo' && c.slot){
+      const b = c.slot.getBoundingClientRect();
+      return {x:b.left+b.width/2, y:b.top+b.height/2, r:0, s:b.width/W};
+    }
+    return {x:cx,y:cy,r:0,s:0};
+  }
+  let atual = 'oculto';
+  function formar(f){
+    if(f===atual) return; const prev = atual; atual = f;
+    const tempo = gsap.ticker.time;
+    cartas.forEach(c=>{
+      const emVoo = c.t<1;
+      let dur=.9, ease='power3.inOut', delay=c.i*.035, curva=false;
+      c.de = c.pose ? {...c.pose} : alvo(f,c,tempo);
+      if(f==='catalogo' || prev==='catalogo'){ dur=1.55; ease='sine.inOut'; delay=c.i*.085*8/N; curva=true; }
+      if(f==='oculto'){ c.fixo={...c.de, s:0}; dur=.28; ease='power2.in'; delay=c.i*.02; curva=false; }
+      else if(prev==='oculto'){ c.de={...alvo(f,c,tempo), s:0}; dur=.75; ease='back.out(1.5)'; delay=c.i*.05; curva=false; }
+      if(emVoo && f!=='oculto') delay=0;            // muda de destino em pleno voo sem travar
+      c.form=f; c.curva=curva; c.sentido = (c.i%2?1:-1);
+      gsap.killTweensOf(c); c.t=0;
+      gsap.to(c,{t:1,duration:dur,ease,delay});
+    });
+  }
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  gsap.ticker.add(()=>{
+    const tempo = gsap.ticker.time;
+    smx += (mx-smx)*.05; smy += (my-smy)*.05;
+    cartas.forEach(c=>{
+      const a = c.form==='oculto' ? c.fixo : alvo(c.form,c,tempo);
+      if(!c.de) c.de = {...a};
+      const t = c.t;
+      let x=lerp(c.de.x,a.x,t), y=lerp(c.de.y,a.y,t), r=lerp(c.de.r,a.r,t), s=lerp(c.de.s,a.s,t);
+      if(c.curva && t>0 && t<1){
+        const dx=a.x-c.de.x, dy=a.y-c.de.y, d=Math.hypot(dx,dy)||1, arco=Math.sin(Math.PI*t);
+        const amp = Math.min(d*.34, 300)*arco;
+        x += (-dy/d)*amp*-1; y += (dx/d)*amp*-1;
+        r += arco*14*c.sentido; s *= 1+arco*.08;
+      }
+      c.pose={x,y,r,s};
+      c.el.style.transform = `translate3d(${(x-W/2).toFixed(2)}px,${(y-H/2).toFixed(2)}px,0) rotate(${r.toFixed(2)}deg) scale(${Math.max(0,s).toFixed(4)})`;
+    });
+  });
+  /* troca de composição quando a seção seguinte atinge 56% da viewport */
+  const secoes = gsap.utils.toArray('[data-formacao]');
+  secoes.forEach((s,i)=>{
+    if(i===0) return;
+    ScrollTrigger.create({trigger:s,start:'top 56%',onEnter:()=>formar(s.dataset.formacao),onLeaveBack:()=>formar(secoes[i-1].dataset.formacao)});
+  });
+  const inicial = ()=>{ const sc = secoes.filter((s,i)=>i===0 || s.getBoundingClientRect().top < innerHeight*.56).pop(); formar(sc.dataset.formacao); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(()=>{ ScrollTrigger.refresh(); setTimeout(inicial,250); });
+}
+
+/* palco do hero no mobile: leque estático animado */
+if(!desktop){
+  const palco = document.getElementById('palco');
+  const sel = [0,7,2,9,4];
+  palco.innerHTML = sel.map((n,j)=>{ const c=CARTAS[n]; const a=-24+j*12; return `<div class="carta" style="left:50%;top:50%;width:46%;height:auto;aspect-ratio:3/4;transform:translate(-50%,-50%) translate(${a*3.4}%,${Math.abs(a)*.9}%) rotate(${a}deg);z-index:${j}">${cartaHTML(c.p,c.v)}</div>`; }).join('');
+  palco.querySelectorAll('.carta-rotulo').forEach(r=>r.style.fontSize='11px');
+  if(temGSAP && !reduz) gsap.from(palco.querySelectorAll('.carta-in'),{scale:0,duration:.75,ease:'back.out(1.5)',stagger:.06,delay:.3});
+}
+
+/* recarrega ao cruzar o ponto de quebra, para trocar o sistema de cartas */
+const mqd = matchMedia('(min-width: 861px)');
+const troca = ()=>{ if(mqd.matches!==desktop) location.reload(); };
+mqd.addEventListener ? mqd.addEventListener('change',troca) : mqd.addListener(troca);
+}
+</script>
+</body>
+</html>
